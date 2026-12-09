@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quant Desk – market analysis &amp; stock selector</title>
+<meta name="theme-color" content="#12303a"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ink:#12202a;--mut:#5b6b75;--bg:#eef2f4;--card:#fff;--ln:#d5dde2;--ac:#0e6b63;--ac2:#e8f3f1;--bad:#a63a3a;--ok:#1f7a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:#12303a;color:#fff;padding:28px 20px 0}
+.w{max-width:1080px;margin:0 auto}
+h1{font:600 30px/1.2 Georgia,"Iowan Old Style",serif;margin:0 0 6px}header p{margin:0 0 18px;color:#b9cfd4;max-width:62ch}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button{background:none;border:0;color:#b9cfd4;font:inherit;padding:10px 16px;cursor:pointer;border-radius:8px 8px 0 0}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:600}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #5fb3a9;outline-offset:1px}
+main{padding:22px 20px 60px}section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{font:600 20px Georgia,serif;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut)}input,select{width:100%;padding:8px;border:1px solid var(--ln);border-radius:6px;font:inherit;margin-top:3px;background:#fff}
+.btn{background:var(--ac);color:#fff;border:0;padding:10px 18px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}.btn.s{background:var(--ac2);color:var(--ac)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:7px 9px;border-bottom:1px solid var(--ln);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.tw{overflow-x:auto}.pos{color:var(--ok)}.neg{color:var(--bad)}
+.big{font:600 34px Georgia,serif}.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--ac2);color:var(--ac);font-size:13px;margin:2px 4px 2px 0}.pill.warn{background:#f6e4e4;color:var(--bad)}
+canvas{width:100%;height:260px;border:1px solid var(--ln);border-radius:8px;background:#fff;margin-bottom:12px}
+.bar{height:8px;background:var(--ac2);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.note{font-size:13px;color:var(--mut)}.msg{padding:10px 12px;border-radius:8px;background:#f6e4e4;color:var(--bad);margin-top:10px}
+ul{margin:6px 0;padding-left:20px}footer{font-size:12px;color:var(--mut);max-width:1080px;margin:0 auto;padding:0 20px 30px}
+@media(prefers-reduced-motion:no-preference){.card{animation:f .25s}@keyframes f{from{opacity:.4}}}
+</style></head><body>
+<header><div class="w"><h1>Quant Desk</h1>
+<p>Upload price data to test a moving-average strategy with real costs, or score a company and value it. Everything runs in your browser; nothing is uploaded.</p>
+<nav role="tablist"><button role="tab" aria-selected="true" data-t="a">Market analyst</button><button role="tab" aria-selected="false" data-t="s">Stock selector</button><button role="tab" aria-selected="false" data-t="g">How it works</button><button id="inst" class="btn s" hidden style="margin:0 0 6px auto">Install app</button></nav></div></header>
+<main class="w">
+<section id="a" class="on">
+<div class="card"><h2>1. Load data</h2><p class="note">CSV with Date and Close columns (Open, High, Low, Volume optional). NSE/BSE downloads work; dates like 31-12-2024 are read as day-month-year.</p>
+<div class="row"><label>CSV file<input type="file" id="f" accept=".csv,.txt,.tsv"></label><button class="btn s" id="demo">Use synthetic demo data</button></div><div id="dq"></div></div>
+<div class="card"><h2>2. Strategy: moving-average crossover</h2><div class="g">
+<label>Fast period<input id="fast" type="number" value="20" min="2"></label><label>Slow period<input id="slow" type="number" value="50" min="3"></label>
+<label>Type<select id="type"><option>SMA</option><option>EMA</option></select></label><label>Capital<input id="cap" type="number" value="1000000"></label>
+<label>Costs per side (bps)<input id="cost" type="number" value="10" min="0"></label><label>Slippage per side (bps)<input id="slip" type="number" value="5" min="0"></label></div>
+<p class="note">Long-only, all-in. Signals form at the close and fill at the next open. 100 bps = 1%.</p><div class="row"><button class="btn" id="run">Run analysis</button></div><div id="err"></div></div>
+<div id="out"></div></section>
+<section id="s"><div class="card"><h2>Score a company</h2><p class="note">Leave unknown fields blank; the score re-weights across what you provide. Use audited, consolidated figures from the company's filings.</p>
+<div class="g" id="sf"></div><div class="row"><button class="btn" id="sc">Score and value</button><button class="btn s" id="add">Add to watchlist</button></div><div id="serr"></div></div>
+<div id="sout"></div><div class="card"><h2>Watchlist (saved on this device)</h2><div class="tw" id="wl"></div></div></section>
+<section id="g"><div class="card"><h2>How to read the results</h2><ul>
+<li><b>Net of costs matters.</b> A strategy is only called profitable if it is positive after brokerage and slippage.</li>
+<li><b>Fewer than 30 trades</b> means the result is statistically unreliable. Most daily crossover tests will fall below that.</li>
+<li><b>Out-of-sample</b> is the last 30% of data. Parameters are never tuned on it. The grid shows whether neighbouring settings behave similarly; a lone winner is likely overfit.</li>
+<li><b>Market score</b> is a transparent checklist (trend, momentum, volume, structure, volatility). Missing factors are re-weighted, not invented. It is not a probability.</li>
+<li><b>Stock score</b> measures research attractiveness. Red flags are shown separately so a high score cannot hide them.</li>
+<li><b>DCF</b> is a range, not a price target. Small changes in discount rate and terminal growth move it a lot.</li></ul>
+<h3>Not included</h3><p class="note">Live prices (browsers block most free feeds), ML forecasting, and portfolio optimisation. Bring your own data and use the checks here.</p></div></section>
+</main><footer>Educational analysis, not investment advice or a recommendation. Backtests rarely repeat live. Demo data is synthetic. Not a registered advisor.</footer>
+<script src="core.js"></script><script src="app.js"></script></body></html>
